@@ -1,0 +1,50 @@
+name: Weekly ICP Classifier
+
+# Runs every Monday 06:00 UTC, plus a manual trigger button.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write   # to commit the week's CSV back to the repo
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: Run classifier
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          # LLM: bring your own provider/key. Default = anthropic; to switch, set the
+          # LLM_* repo variables and the matching key secret. Unused secrets stay empty.
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}          # blank -> anthropic
+          LLM_MODEL: ${{ vars.LLM_MODEL }}                # blank -> claude-opus-4-8
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}          # only for OpenAI-compatible endpoints
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}         # generic key for any other provider
+        run: python icp_classifier.py run
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add runs/*.csv
+          git commit -m "Weekly ICP run $(date -u +%F)" || echo "no changes"
+          git push
+
+      - name: Upload CSV artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: icp-engagers
+          path: runs/*.csv

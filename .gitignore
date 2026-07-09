@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Run outputs contain real scraped PII (names + LinkedIn URLs) — never commit.
+# Results are shared via the Google Sheet, not the repo.
+runs/*
+!runs/.gitkeep

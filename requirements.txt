@@ -1,0 +1,7 @@
+apify-client>=1.7
+pydantic>=2.0
+python-dotenv>=1.0
+
+# LLM providers (bring your own key — install only what you use; both are light)
+anthropic>=0.40      # default provider
+openai>=1.40         # covers OpenAI + any OpenAI-compatible endpoint (Gemini/OpenRouter/Groq/Ollama/...)
